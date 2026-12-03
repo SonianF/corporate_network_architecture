@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Плейлисты</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/dialogs.js}" defer></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/}">← Home</a>
+
+    <div class="page-header">
+
+        <h1>Плейлисты</h1>
+
+        <div class="header-actions">
+
+            <button type="button"
+                    class="icon-button add-button"
+                    th:data-url="@{/playlists}"
+                    data-heading="Добавить плейлист"
+                    onclick="openDialog(this)">
+                +
+            </button>
+
+            <button type="button"
+                    class="icon-button edit-button"
+                    onclick="toggleEditMode()">
+                ✎
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="messages"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+        <tr>
+            <th>Название</th>
+            <th>Пользователь</th>
+            <th>Количество треков</th>
+            <th></th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="playlist : ${playlists}">
+
+            <td>
+
+                <span th:text="${playlist.title}"></span>
+
+                <a class="small-edit"
+                   th:href="@{/playlists/{id}/tracks(id=${playlist.id})}"
+                   title="Перейти к трекам">
+                    ♫
+                </a>
+
+            </td>
+
+            <td th:text="${playlist.user.username}"></td>
+
+            <td th:text="${playlist.tracks.size()}"></td>
+
+            <td>
+
+                <div class="row-actions">
+
+                    <button type="button"
+                            class="small-edit"
+                            th:data-url="@{/playlists/{id}(id=${playlist.id})}"
+                            data-heading="Редактировать плейлист"
+                            th:attr="data-title=${playlist.title},
+                                     data-user-id=${playlist.user.id}"
+                            onclick="openDialog(this)">
+                        ✎
+                    </button>
+
+                    <form method="post"
+                          th:action="@{/playlists/{id}/delete(id=${playlist.id})}"
+                          onsubmit="return confirm('Удалить плейлист?')">
+
+                        <button type="submit"
+                                class="small-delete">
+                            ✕
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+    <dialog id="recordDialog" class="modal">
+
+        <h2>Добавить плейлист</h2>
+
+        <form method="post" th:action="@{/playlists}">
+
+            <table>
+
+                <tr>
+                    <td>
+                        <label for="title">Название:</label>
+                    </td>
+
+                    <td>
+                        <input type="text"
+                               id="title"
+                               name="title"
+                               data-field="title"
+                               required>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label for="userId">Пользователь:</label>
+                    </td>
+
+                    <td>
+
+                        <select id="userId"
+                                name="userId"
+                                data-field="userId"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Выберите пользователя
+                            </option>
+
+                            <option th:each="user : ${users}"
+                                    th:value="${user.id}"
+                                    th:text="${user.username}">
+                            </option>
+
+                        </select>
+
+                    </td>
+                </tr>
+
+            </table>
+
+            <div class="modal-actions">
+
+                <button type="submit"
+                        class="save-button">
+                    Сохранить
+                </button>
+
+                <button type="button"
+                        class="cancel-button"
+                        onclick="closeDialog()">
+                    Отмена
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</div>
+
+</body>
+</html>

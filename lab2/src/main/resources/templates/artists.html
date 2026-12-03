@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Исполнители</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/dialogs.js}" defer></script>
+</head>
+<body>
+<div class="container">
+    <a th:href="@{/}">← Home</a>
+    <div class="page-header">
+        <h1>Исполнители</h1>
+        <div class="header-actions">
+            <button type="button" class="icon-button add-button"
+                    aria-label="Добавить" th:data-url="@{/artists}"
+                    data-heading="Добавить исполнителя" onclick="openDialog(this)">+</button>
+            <button type="button" class="icon-button edit-button"
+                    aria-label="Режим редактирования"
+                    onclick="toggleEditMode()">✎</button>
+        </div>
+    </div>
+    <p class="messages" th:if="${error}" th:text="${error}"></p>
+    <table class="data-table">
+        <thead><tr>
+            <th>Имя исполнителя</th>
+            <th>Страна</th>
+            <th>Прослушивания в месяц</th>
+            <th>Действия</th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="artist : ${artists}">
+            <td th:text="${artist.name}"></td>
+            <td th:text="${artist.country}"></td>
+            <td th:text="${artist.monthlyListeners}"></td>
+            <td><div class="row-actions">
+                <button type="button" class="small-edit"
+                        aria-label="Редактировать"
+                        th:data-url="@{/artists/{id}(id=${artist.id})}"
+                        data-heading="Редактировать исполнителя"
+                        th:attr="data-name=${artist.name},
+                        data-country=${artist.country},
+                        data-monthly-listeners=${artist.monthlyListeners}"
+                        onclick="openDialog(this)">✎</button>
+                <form method="post"
+                      th:action="@{/artists/{id}/delete(id=${artist.id})}"
+                      onsubmit="return confirm('Удалить исполнителя?')">
+                    <button type="submit" class="small-delete" aria-label="Удалить">✕</button>
+                </form>
+            </div></td>
+        </tr>
+        </tbody>
+    </table>
+    <dialog id="recordDialog" class="modal">
+        <h2>Добавить исполнителя</h2>
+        <form method="post" th:action="@{/artists}">
+            <table>
+                <tr><td><label for="name">Имя исполнителя:</label></td><td><input id="name" name="name" data-field="name" type="text" required></td></tr>
+                <tr><td><label for="country">Страна:</label></td><td><input id="country" name="country" data-field="country" type="text"></td></tr>
+                <tr><td><label for="monthlyListeners">Прослушивания в месяц:</label></td><td><input id="monthlyListeners" name="monthlyListeners" data-field="monthlyListeners" type="number" min="0"></td></tr>
+            </table>
+            <div class="modal-actions">
+                <button type="submit" class="save-button">Сохранить</button>
+                <button type="button" class="cancel-button" onclick="closeDialog()">Отмена</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+</body>
+</html>

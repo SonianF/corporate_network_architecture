@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Треки плейлиста</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/dialogs.js}" defer></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/playlists}">
+        ← Назад к плейлистам
+    </a>
+
+    <div th:if="${playlist != null}">
+
+        <div class="page-header">
+
+            <h1 th:text="|Плейлист: ${playlist.title}|"></h1>
+
+            <div class="header-actions">
+
+                <button type="button"
+                        class="icon-button add-button"
+                        th:data-url="@{/playlists/{id}/tracks(id=${playlist.id})}"
+                        data-heading="Добавить трек"
+                        onclick="openDialog(this)">
+                    +
+                </button>
+
+                <button type="button"
+                        class="icon-button edit-button"
+                        onclick="toggleEditMode()">
+                    ✎
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="playlist-info">
+
+            <p>
+                <strong>Владелец:</strong>
+                <span th:text="${playlist.user.username}"></span>
+            </p>
+
+            <p>
+                <strong>Количество треков:</strong>
+                <span th:text="${playlist.tracks.size()}"></span>
+            </p>
+
+        </div>
+
+        <div class="messages"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
+
+        <table class="data-table"
+               th:unless="${playlist.tracks.isEmpty()}">
+
+            <thead>
+            <tr>
+                <th>Название трека</th>
+                <th>Исполнитель</th>
+                <th>Длительность</th>
+                <th>Количество прослушиваний</th>
+                <th></th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="track : ${playlist.tracks}">
+
+                <td th:text="${track.title}"></td>
+
+                <td th:text="${track.artist.name}"></td>
+
+                <td th:text="${track.durationFormatted}"></td>
+
+                <td th:text="${track.playCount}"></td>
+
+                <td>
+
+                    <div class="row-actions">
+
+                        <button type="button"
+                                class="small-edit"
+                                th:data-url="@{/playlists/{id}/tracks/{trackId}
+                                    (id=${playlist.id}, trackId=${track.id})}"
+                                data-heading="Заменить трек"
+                                th:attr="data-track-id=${track.id}"
+                                onclick="openDialog(this)">
+                            ✎
+                        </button>
+
+                        <form method="post"
+                              th:action="@{/playlists/{id}/tracks/{trackId}/delete
+                                (id=${playlist.id}, trackId=${track.id})}">
+                            <button type="submit" class="small-delete">✕</button>
+                        </form>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+        <p th:if="${playlist.tracks.isEmpty()}">
+            В этом плейлисте пока нет треков.
+        </p>
+
+        <dialog id="recordDialog" class="modal">
+
+            <h2>Добавить трек</h2>
+
+            <form method="post"
+                  th:action="@{/playlists/{id}/tracks(id=${playlist.id})}">
+
+                <table>
+
+                    <tr>
+
+                        <td>
+                            <label for="trackId">Трек:</label>
+                        </td>
+
+                        <td>
+
+                            <select id="trackId"
+                                    name="trackId"
+                                    data-field="trackId"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Выберите трек
+                                </option>
+
+                                <option th:each="track : ${availableTracks}"
+                                        th:value="${track.id}"
+                                        th:text="|${track.title} - ${track.artist.name}|">
+                                </option>
+
+                            </select>
+
+                        </td>
+
+                    </tr>
+
+                </table>
+
+                <div class="modal-actions">
+
+                    <button type="submit"
+                            class="save-button">
+                        Сохранить
+                    </button>
+
+                    <button type="button"
+                            class="cancel-button"
+                            onclick="closeDialog()">
+                        Отмена
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+    </div>
+
+    <p th:if="${playlist == null}">
+        Плейлист не найден.
+    </p>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Треки</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/dialogs.js}" defer></script>
+</head>
+<body>
+<div class="container">
+    <a th:href="@{/}">← Home</a>
+    <div class="page-header">
+        <h1>Треки</h1>
+        <div class="header-actions">
+            <button type="button" class="icon-button add-button" aria-label="Добавить" th:data-url="@{/tracks}" data-heading="Добавить трек" onclick="openDialog(this)">+</button>
+            <button type="button" class="icon-button edit-button" aria-label="Режим редактирования" onclick="toggleEditMode()">✎</button>
+        </div>
+    </div>
+    <p class="messages" th:if="${error}" th:text="${error}"></p>
+    <table class="data-table">
+        <thead><tr>
+            <th>Название</th>
+            <th>Исполнитель</th>
+            <th>Длительность</th>
+            <th>Прослушивания</th>
+            <th>Действия</th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="track : ${tracks}">
+            <td th:text="${track.title}"></td>
+            <td th:text="${track.artist.name}"></td>
+            <td th:text="${track.durationFormatted}"></td>
+            <td th:text="${track.playCount}"></td>
+            <td><div class="row-actions">
+                <button type="button" class="small-edit" aria-label="Редактировать" th:data-url="@{/tracks/{id}(id=${track.id})}" data-heading="Редактировать трек" th:attr="data-title=${track.title}, data-artist-id=${track.artist.id}, data-duration-sec=${track.durationSec}, data-play-count=${track.playCount}" onclick="openDialog(this)">✎</button>
+                <form method="post" th:action="@{/tracks/{id}/delete(id=${track.id})}" onsubmit="return confirm('Удалить трек?')">
+                    <button type="submit" class="small-delete" aria-label="Удалить">✕</button>
+                </form>
+            </div></td>
+        </tr>
+        </tbody>
+    </table>
+    <dialog id="recordDialog" class="modal">
+        <h2>Добавить трек</h2>
+        <form method="post" th:action="@{/tracks}">
+            <table>
+                <tr><td><label for="title">Название:</label></td><td><input id="title" name="title" data-field="title" type="text" required></td></tr>
+                <tr><td><label for="artistId">Исполнитель:</label></td><td><select class="form-select" id="artistId" name="artistId" data-field="artistId" required><option value="">Выберите</option><option th:each="a : ${artists}" th:value="${a.id}" th:text="${a.name}"></option></select></td></tr>
+                <tr><td><label for="durationSec">Длительность (сек.):</label></td><td><input id="durationSec" name="durationSec" data-field="durationSec" type="number" min="0"></td></tr>
+                <tr><td><label for="playCount">Прослушивания:</label></td><td><input id="playCount" name="playCount" data-field="playCount" type="number" min="0"></td></tr>
+            </table>
+            <div class="modal-actions">
+                <button type="submit" class="save-button">Сохранить</button>
+                <button type="button" class="cancel-button" onclick="closeDialog()">Отмена</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+</body>
+</html>

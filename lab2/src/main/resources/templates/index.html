@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Музыкальный сервис</title><link rel="stylesheet" th:href="@{/style.css}">
+</head>
+
+<body>
+    <div class="container">
+        <header class="home-header">
+            <div>
+                <h1>Музыкальный сервис</h1>
+                <p class="home-subtitle">Управление музыкальной коллекцией</p>
+            </div>
+        </header>
+        <main class="home-content"><div class="menu">
+            <a class="menu-card" th:href="@{/artists}">
+                <span class="menu-icon">♫</span>
+                <span class="menu-title">Исполнители</span>
+                <span class="menu-description">
+                        Управление исполнителями
+                </span>
+            </a>
+            <a class="menu-card" th:href="@{/tracks}">
+                <span class="menu-icon">♪</span>
+                <span class="menu-title">Треки</span>
+                <span class="menu-description">
+                        Управление музыкальными композициями
+                </span>
+            </a>
+            <a class="menu-card" th:href="@{/playlists}">
+                <span class="menu-icon">▤</span>
+                <span class="menu-title">Плейлисты</span>
+                <span class="menu-description">
+                        Создание и управление плейлистами
+                </span>
+            </a>
+            <a class="menu-card" th:href="@{/users}">
+                <span class="menu-icon">♙</span>
+                <span class="menu-title">Пользователи</span>
+                <span class="menu-description">
+                        Управление пользователями системы
+                </span>
+            </a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

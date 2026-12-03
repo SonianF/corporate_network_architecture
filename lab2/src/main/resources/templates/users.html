@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Пользователи</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/dialogs.js}" defer></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/}">← Home</a>
+
+    <div class="page-header">
+
+        <h1>Пользователи</h1>
+
+        <div class="header-actions">
+
+            <button type="button"
+                    class="icon-button add-button"
+                    th:data-url="@{/users}"
+                    data-heading="Добавить пользователя"
+                    onclick="openDialog(this)">
+                +
+            </button>
+
+            <!-- Режим редактирования -->
+            <button type="button"
+                    class="icon-button edit-button"
+                    onclick="toggleEditMode()">
+                ✎
+            </button>
+
+        </div>
+    </div>
+
+    <div class="messages"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+        <tr>
+            <th>Имя пользователя</th>
+            <th>Email</th>
+            <th>Дата регистрации</th>
+            <th>Количество плейлистов</th>
+            <th></th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="user : ${users}">
+
+            <td th:text="${user.username}"></td>
+
+            <td th:text="${user.email}"></td>
+
+            <td th:text="${user.registeredAt}"></td>
+
+            <td th:text="${user.playlists.size()}"></td>
+
+            <td>
+
+                <div class="row-actions">
+
+                    <button type="button"
+                            class="small-edit"
+                            th:data-url="@{/users/{id}(id=${user.id})}"
+                            data-heading="Редактировать пользователя"
+                            th:attr="data-username=${user.username},
+                                     data-email=${user.email},
+                                     data-registered-at=${user.registeredAt}"
+                            onclick="openDialog(this)">
+                        ✎
+                    </button>
+
+                    <form method="post"
+                          th:action="@{/users/{id}/delete(id=${user.id})}"
+                          onsubmit="return confirm('Удалить пользователя?')">
+
+                        <button type="submit"
+                                class="small-delete">
+                            ✕
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+    <!-- Модальное окно -->
+    <dialog id="recordDialog" class="modal">
+
+        <h2>Добавить пользователя</h2>
+
+        <form method="post" th:action="@{/users}">
+
+            <table>
+
+                <tr>
+                    <td>
+                        <label for="username">
+                            Имя пользователя:
+                        </label>
+                    </td>
+
+                    <td>
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               data-field="username"
+                               required>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label for="email">
+                            Email:
+                        </label>
+                    </td>
+
+                    <td>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               data-field="email">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label for="registeredAt">
+                            Дата регистрации:
+                        </label>
+                    </td>
+
+                    <td>
+                        <input type="date"
+                               id="registeredAt"
+                               name="registeredAt"
+                               data-field="registeredAt">
+                    </td>
+                </tr>
+
+            </table>
+
+            <div class="modal-actions">
+
+                <button type="submit"
+                        class="save-button">
+                    Сохранить
+                </button>
+
+                <button type="button"
+                        class="cancel-button"
+                        onclick="closeDialog()">
+                    Отмена
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</div>
+
+</body>
+</html>
